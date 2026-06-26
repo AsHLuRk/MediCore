@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCore — Patient Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#07101F;--navy:#0B1D3A;--navy-mid:#13284E;--navy-lt:#1E3D6B;
+  --teal:#00C6D7;--teal-dk:#008FA0;--teal-glow:rgba(0,198,215,.2);
+  --mint:#06D6A0;--amber:#FFB703;--coral:#EF476F;--lav:#8B5CF6;
+  --white:#fff;--bg:#EEF5FF;--card:#fff;
+  --text:#0B1D3A;--text-mid:#3D5A80;--text-lt:#7E9ABF;
+  --border:#E0EBF8;--border-lt:#EEF5FF;
+  --sh-xs:0 1px 4px rgba(11,29,58,.05);
+  --sh-sm:0 2px 12px rgba(11,29,58,.07);
+  --sh-md:0 8px 32px rgba(11,29,58,.10);
+  --sh-teal:0 6px 24px rgba(0,198,215,.28);
+  --sh-teal-lg:0 12px 40px rgba(0,198,215,.36);
+  --ffd:'Plus Jakarta Sans',sans-serif;--ffb:'Inter',sans-serif;--ffm:'DM Mono',monospace;
+  --rsm:10px;--rmd:16px;--rlg:22px;--rxl:30px;--rpill:999px;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --tf:.15s var(--ease);--tb:.3s var(--ease);--ts:.5s var(--ease);
+  --sw:244px;
+}
+html,body{height:100%;overflow:hidden;font-family:var(--ffb);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+
+/* ── SCREENS ── */
+.screen{position:fixed;inset:0;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .45s var(--ease),transform .45s var(--ease);will-change:opacity,transform}
+.screen.active{opacity:1;transform:translateY(0);pointer-events:all;z-index:10}
+.screen.leaving{opacity:0;transform:translateY(-10px);z-index:5}
+
+/* ── PANELS ── */
+.panel{display:none;flex-direction:column;height:100%;opacity:0;transform:translateX(16px);transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.panel.active{display:flex;opacity:1;transform:translateX(0)}
+
+/* ══════════════════════════════════════
+   SCREEN 1: WELCOME
+══════════════════════════════════════ */
+#s-welcome{background:var(--ink);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.w-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 25%,rgba(0,198,215,.12) 0%,transparent 70%),radial-gradient(ellipse 35% 45% at 10% 65%,rgba(6,214,160,.08) 0%,transparent 70%),radial-gradient(ellipse 45% 50% at 90% 18%,rgba(0,143,160,.07) 0%,transparent 70%)}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.12}
+.o1{width:520px;height:520px;background:var(--teal);top:-130px;right:-130px;animation:orf 9s ease-in-out infinite}
+.o2{width:360px;height:360px;background:var(--mint);bottom:-90px;left:-70px;animation:orf 7s ease-in-out -3.5s infinite}
+.o3{width:260px;height:260px;background:#6366F1;top:36%;left:2%;animation:orf 11s ease-in-out -2s infinite}
+@keyframes orf{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(18px,-24px) scale(1.04)}66%{transform:translate(-10px,16px) scale(.96)}}
+
+/* ECG Signature */
+.ecg-wrap{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:200px;pointer-events:none}
+.ecg-svg{width:100%;height:100%;overflow:visible}
+.ecg-glow{fill:none;stroke:var(--teal);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;opacity:.1;filter:blur(6px)}
+.ecg-path{fill:none;stroke:var(--teal);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.45}
+
+/* Hero */
+.w-hero{position:relative;z-index:10;text-align:center;max-width:580px;padding:0 24px}
+.w-logo{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:34px;animation:aup .7s var(--ease) .3s both}
+.lmark{width:54px;height:54px;background:linear-gradient(140deg,var(--teal),var(--teal-dk));border-radius:14px;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-teal-lg);position:relative}
+.lmark::after{content:'';position:absolute;inset:-1px;border-radius:15px;background:linear-gradient(140deg,rgba(0,198,215,.5),transparent);z-index:-1}
+.lwrd{font-family:var(--ffd);font-size:36px;font-weight:800;color:#fff;letter-spacing:-.6px}
+.lwrd span{color:var(--teal)}
+.w-eyebrow{font-size:11px;font-weight:600;letter-spacing:3.5px;text-transform:uppercase;color:var(--teal);margin-bottom:18px;animation:aup .7s var(--ease) .45s both}
+.w-hl{font-family:var(--ffd);font-size:54px;font-weight:800;color:#fff;line-height:1.08;letter-spacing:-1.2px;margin-bottom:20px;animation:aup .7s var(--ease) .55s both}
+.w-hl em{font-style:normal;background:linear-gradient(90deg,var(--teal),var(--mint));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.w-body{font-size:17px;line-height:1.65;color:rgba(255,255,255,.5);margin-bottom:50px;animation:aup .7s var(--ease) .65s both}
+.w-acts{display:flex;gap:14px;justify-content:center;animation:aup .7s var(--ease) .75s both}
+
+/* Float cards */
+.sf{position:absolute;z-index:10;background:rgba(255,255,255,.06);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.10);border-radius:var(--rlg);padding:18px 22px}
+.sf1{left:3%;top:26%;animation:aup .8s var(--ease) .9s both,sff 7s ease-in-out .9s infinite}
+.sf2{right:4%;top:32%;animation:aup .8s var(--ease) 1s both,sff 7s ease-in-out -3.5s infinite}
+.sf3{right:7%;bottom:18%;animation:aup .8s var(--ease) 1.1s both,sff 7s ease-in-out -1.5s infinite}
+@keyframes sff{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.sf-lbl{font-size:10.5px;font-weight:500;color:rgba(255,255,255,.4);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
+.sf-val{font-family:var(--ffd);font-size:28px;font-weight:700;color:#fff;line-height:1;display:flex;align-items:baseline;gap:5px}
+.sf-unit{font-size:13px;color:var(--teal)}
+.sf-note{font-size:11px;margin-top:6px;display:flex;align-items:center;gap:4px}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--mint);animation:dpulse 2s ease-in-out infinite}
+@keyframes dpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.65)}}
+
+/* ══════════════════════════════════════
+   SCREEN 2: LOGIN
+══════════════════════════════════════ */
+#s-login{background:var(--ink);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.l-bg{position:absolute;inset:0;background:radial-gradient(ellipse 55% 70% at 14% 50%,rgba(0,198,215,.09) 0%,transparent 65%),radial-gradient(ellipse 40% 55% at 88% 28%,rgba(6,214,160,.06) 0%,transparent 65%)}
+.lcard{position:relative;z-index:10;width:440px;max-width:95vw;padding:52px 48px;background:rgba(255,255,255,.04);backdrop-filter:blur(40px) saturate(150%);-webkit-backdrop-filter:blur(40px) saturate(150%);border:1px solid rgba(255,255,255,.09);border-radius:var(--rxl);animation:ascale .5s var(--ease) both}
+@keyframes ascale{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.ll-logo{display:flex;align-items:center;gap:10px;margin-bottom:36px}
+.ll-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(140deg,var(--teal),var(--teal-dk));display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-teal)}
+.ll-txt{font-family:var(--ffd);font-size:20px;font-weight:700;color:#fff}
+.l-title{font-family:var(--ffd);font-size:28px;font-weight:700;color:#fff;margin-bottom:6px}
+.l-sub{font-size:14px;color:rgba(255,255,255,.42);margin-bottom:36px;line-height:1.5}
+.fg{margin-bottom:18px}
+.flbl{display:block;font-size:12px;font-weight:600;color:rgba(255,255,255,.55);letter-spacing:.3px;margin-bottom:8px}
+.fw{position:relative}
+.fi{width:100%;padding:13px 44px 13px 16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:var(--rsm);color:#fff;font-family:var(--ffb);font-size:15px;outline:none;transition:var(--tb)}
+.fi::placeholder{color:rgba(255,255,255,.22)}
+.fi:focus{border-color:var(--teal);background:rgba(0,198,215,.05);box-shadow:0 0 0 3px rgba(0,198,215,.10)}
+.fic{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.3);cursor:pointer;transition:var(--tf);display:flex}
+.fic:hover{color:var(--teal)}
+.frow{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.ckw{display:flex;align-items:center;gap:8px;cursor:pointer}
+.ckw input{width:15px;height:15px;accent-color:var(--teal);cursor:pointer}
+.cklbl{font-size:13px;color:rgba(255,255,255,.45)}
+.flnk{font-size:13px;color:var(--teal);text-decoration:none;transition:var(--tf)}
+.flnk:hover{opacity:.75}
+.div-row{display:flex;align-items:center;gap:12px;margin:22px 0}
+.divl{flex:1;height:1px;background:rgba(255,255,255,.07)}
+.divt{font-size:12px;color:rgba(255,255,255,.28)}
+.biobtn{width:100%;padding:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:var(--rsm);color:rgba(255,255,255,.55);font-size:14px;font-family:var(--ffb);cursor:pointer;transition:var(--tb);display:flex;align-items:center;justify-content:center;gap:8px}
+.biobtn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+.reglnk{text-align:center;margin-top:22px;font-size:13px;color:rgba(255,255,255,.38)}
+.reglnk a{color:var(--teal);text-decoration:none;font-weight:500;margin-left:4px}
+
+/* ══════════════════════════════════════
+   DASHBOARD SHELL
+══════════════════════════════════════ */
+#s-dashboard{display:flex}
+.dl{display:flex;height:100vh;width:100%;background:var(--bg)}
+
+/* SIDEBAR */
+.sb{width:var(--sw);height:100%;background:var(--navy);display:flex;flex-direction:column;flex-shrink:0;position:relative;z-index:20}
+.sb::after{content:'';position:absolute;right:0;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(0,198,215,.18),transparent)}
+.sbh{padding:26px 18px 18px;border-bottom:1px solid rgba(255,255,255,.05)}
+.sblogo{display:flex;align-items:center;gap:10px}
+.sbm{width:32px;height:32px;border-radius:8px;background:linear-gradient(140deg,var(--teal),var(--teal-dk));display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sbt{font-family:var(--ffd);font-size:18px;font-weight:700;color:#fff}
+.sbnav{flex:1;padding:14px 10px;overflow-y:auto}
+.sbnav::-webkit-scrollbar{display:none}
+.nsec{font-size:9.5px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.22);padding:14px 10px 7px;margin-top:4px}
+.ni-nav{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:var(--rsm);cursor:pointer;transition:var(--tb);color:rgba(255,255,255,.45);font-size:13.5px;font-weight:500;margin-bottom:2px;position:relative;text-decoration:none;-webkit-user-select:none;user-select:none}
+.ni-nav:hover{background:rgba(255,255,255,.05);color:rgba(255,255,255,.8)}
+.ni-nav.active{background:rgba(0,198,215,.11);color:var(--teal)}
+.ni-nav.active::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:3px;border-radius:0 2px 2px 0;background:var(--teal)}
+.nic{width:18px;height:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nbadge{margin-left:auto;background:var(--coral);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:var(--rpill);min-width:18px;text-align:center;animation:bpulse 2s ease-in-out infinite}
+@keyframes bpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.sbf{padding:14px 10px 18px;border-top:1px solid rgba(255,255,255,.05)}
+.sbpt{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--rsm);cursor:pointer;transition:var(--tf)}
+.sbpt:hover{background:rgba(255,255,255,.05)}
+.ptav{width:32px;height:32px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--teal),var(--mint));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.ptn{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.8)}
+.ptid{font-size:10px;color:rgba(255,255,255,.3);font-family:var(--ffm);margin-top:1px}
+.sbset{display:flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:auto;color:rgba(255,255,255,.3);cursor:pointer;transition:var(--tf)}
+.sbset:hover{color:rgba(255,255,255,.7)}
+
+/* MAIN */
+.ma{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* TOPBAR */
+.tb{background:var(--card);border-bottom:1px solid var(--border);padding:0 30px;height:66px;display:flex;align-items:center;gap:14px;flex-shrink:0}
+.tb-t{flex:1}
+.tb-title{font-family:var(--ffd);font-size:19px;font-weight:700;color:var(--text);line-height:1.2}
+.tb-sub{font-size:12px;color:var(--text-lt);margin-top:1px}
+.tb-r{display:flex;align-items:center;gap:10px}
+.sbox{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rpill);padding:8px 14px;width:210px}
+.sbox input{background:none;border:none;outline:none;font-size:13px;color:var(--text);width:100%;font-family:var(--ffb)}
+.sbox input::placeholder{color:var(--text-lt)}
+.icbtn{width:36px;height:36px;border-radius:50%;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--tf);position:relative;color:var(--text-mid)}
+.icbtn:hover{background:var(--border)}
+.icbtn .dot{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--coral);border:2px solid #fff;animation:bpulse 2s ease-in-out infinite}
+.tbav{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--mint));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;cursor:pointer;border:2px solid rgba(0,198,215,.4)}
+.backbtn{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-lt);cursor:pointer;background:none;border:none;transition:var(--tf);padding:0;margin-right:8px;font-family:var(--ffb)}
+.backbtn:hover{color:var(--teal)}
+
+/* SCROLL */
+.cs{flex:1;overflow-y:auto;padding:26px 30px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.cs::-webkit-scrollbar{width:5px}
+.cs::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* CARDS */
+.card{background:var(--card);border-radius:var(--rlg);padding:22px;box-shadow:var(--sh-xs);border:1px solid var(--border);transition:var(--tb)}
+.card:hover{box-shadow:var(--sh-md)}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.ct{font-family:var(--ffd);font-size:15px;font-weight:700;color:var(--text)}
+.ca{font-size:12px;color:var(--teal);cursor:pointer;font-weight:500;text-decoration:none}
+.ca:hover{opacity:.75}
+
+/* BANNER */
+.bnr{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 55%,var(--navy-lt) 100%);border-radius:var(--rlg);padding:26px 30px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;margin-bottom:22px}
+.bnr::before{content:'';position:absolute;right:-40px;top:-40px;width:230px;height:230px;border-radius:50%;background:rgba(0,198,215,.07)}
+.bnr::after{content:'';position:absolute;right:60px;bottom:-60px;width:160px;height:160px;border-radius:50%;background:rgba(6,214,160,.05)}
+.bnl .bng{font-size:13px;color:rgba(255,255,255,.45);margin-bottom:5px}
+.bnl .bnn{font-family:var(--ffd);font-size:24px;font-weight:700;color:#fff;margin-bottom:12px}
+.bnl .bns{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.5)}
+.bnm{display:flex;gap:26px;position:relative;z-index:1}
+.bmi{text-align:center}
+.bmv{font-family:var(--ffd);font-size:22px;font-weight:700;color:#fff}
+.bml{font-size:11px;color:rgba(255,255,255,.38);margin-top:2px}
+.bmdiv{width:1px;background:rgba(255,255,255,.1)}
+
+/* STATS */
+.sr{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.sc{background:var(--card);border-radius:var(--rlg);padding:20px;border:1px solid var(--border);box-shadow:var(--sh-xs);transition:var(--tb);position:relative;overflow:hidden;cursor:pointer}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--rlg) var(--rlg) 0 0}
+.sc.tl::before{background:linear-gradient(90deg,var(--teal),#67E8F9)}
+.sc.mn::before{background:linear-gradient(90deg,var(--mint),#34D399)}
+.sc.am::before{background:linear-gradient(90deg,var(--amber),#FCD34D)}
+.sc.co::before{background:linear-gradient(90deg,var(--coral),#FB7185)}
+.sc:hover{box-shadow:var(--sh-md);transform:translateY(-2px)}
+.sic{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.sic.tl{background:rgba(0,198,215,.09)}.sic.mn{background:rgba(6,214,160,.09)}.sic.am{background:rgba(255,183,3,.09)}.sic.co{background:rgba(239,71,111,.09)}
+.sv{font-family:var(--ffd);font-size:30px;font-weight:800;color:var(--text);line-height:1;margin-bottom:3px}
+.sl{font-size:12px;color:var(--text-lt);font-weight:500}
+.sn{font-size:11px;margin-top:6px;font-weight:500}
+
+/* CONTENT GRID */
+.cg{display:grid;grid-template-columns:1fr 330px;gap:18px}
+.cl{display:flex;flex-direction:column;gap:18px}
+.cr{display:flex;flex-direction:column;gap:18px}
+
+/* APPOINTMENT ITEMS */
+.ai{display:flex;align-items:center;gap:14px;padding:14px;border-radius:var(--rmd);border:1px solid var(--border-lt);background:var(--bg);transition:var(--tb);cursor:pointer;margin-bottom:10px;position:relative;overflow:hidden}
+.ai::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:2px 0 0 2px}
+.ai.conf::before{background:var(--mint)}.ai.pend::before{background:var(--amber)}.ai.tele::before{background:var(--teal)}
+.ai:hover{box-shadow:var(--sh-sm);transform:translateX(4px);background:#fff}
+.ai-dt{width:48px;height:52px;border-radius:var(--rsm);background:rgba(0,198,215,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.ai-day{font-family:var(--ffd);font-size:20px;font-weight:800;color:var(--teal);line-height:1}
+.ai-mon{font-size:9px;font-weight:600;text-transform:uppercase;color:var(--text-lt);letter-spacing:1px}
+.ai-info{flex:1}
+.ai-type{font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:2px}
+.ai-dr{font-size:12px;color:var(--text-lt);margin-bottom:2px}
+.ai-time{font-size:12px;color:var(--teal);font-weight:500;font-family:var(--ffm)}
+.ai-bk{padding:3px 9px;border-radius:var(--rpill);font-size:10px;font-weight:600;flex-shrink:0}
+.ai-bk.conf{background:rgba(6,214,160,.10);color:#059669}
+.ai-bk.pend{background:rgba(255,183,3,.10);color:#92400E}
+.ai-bk.tele{background:rgba(0,198,215,.10);color:var(--teal-dk)}
+.ai-bk.rsch{background:rgba(139,92,246,.10);color:#6D28D9}
+
+/* MED ITEMS */
+.mi{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-lt)}
+.mi:last-child{border-bottom:none;padding-bottom:0}
+.mic{width:36px;height:36px;border-radius:var(--rsm);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.min{font-size:13px;font-weight:600;color:var(--text)}
+.mid{font-size:11px;color:var(--text-lt);margin-top:1px}
+.mit{font-family:var(--ffm);font-size:11.5px;color:var(--teal)}
+.mchk{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);cursor:pointer;transition:var(--tf);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:transparent}
+.mchk.done{background:var(--mint);border-color:var(--mint);color:#fff}
+.mchk:hover:not(.done){border-color:var(--mint)}
+
+/* NOTIFICATIONS */
+.nif{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border-lt);cursor:pointer}
+.nif:last-child{border-bottom:none;padding-bottom:0}
+.nifd{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;background:var(--teal)}
+.nifd.am{background:var(--amber)}.nifd.co{background:var(--coral)}
+.nit{font-size:12.5px;color:var(--text);line-height:1.45}
+.nits{font-size:10.5px;color:var(--text-lt);margin-top:3px;font-family:var(--ffm)}
+
+/* REPORTS LIST */
+.ri{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-lt);cursor:pointer;transition:var(--tf)}
+.ri:last-child{border-bottom:none}
+.ri:hover{opacity:.8}
+.ric{width:36px;height:36px;border-radius:var(--rsm);background:rgba(0,198,215,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rin{font-size:13px;font-weight:600;color:var(--text)}
+.rid{font-size:11px;color:var(--text-lt);margin-top:1px}
+.ridl{margin-left:auto;width:28px;height:28px;border-radius:50%;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--tf);flex-shrink:0;color:var(--text-lt)}
+.ridl:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+
+/* UPLOAD */
+.uzn{border:2px dashed var(--border);border-radius:var(--rmd);padding:26px;text-align:center;cursor:pointer;transition:var(--tb)}
+.uzn:hover{border-color:var(--teal);background:rgba(0,198,215,.03)}
+.uzic{width:44px;height:44px;border-radius:50%;background:rgba(0,198,215,.08);display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.uzt{font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:3px}
+.uzs{font-size:12px;color:var(--text-lt)}
+.uzfmt{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px}
+.uzf{padding:2px 9px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rpill);font-size:10px;color:var(--text-lt)}
+
+/* PBAR */
+.pbar{height:6px;background:var(--border);border-radius:var(--rpill);overflow:hidden;margin-top:8px}
+.pbf{height:100%;border-radius:var(--rpill);background:linear-gradient(90deg,var(--teal),var(--mint));width:0;transition:width 1.4s var(--ease)}
+
+/* ══ APPOINTMENTS PANEL ══ */
+.apl{display:grid;grid-template-columns:300px 1fr;gap:18px}
+.tabrow{display:flex;gap:4px;padding:3px;background:var(--bg);border-radius:var(--rpill);border:1px solid var(--border);margin-bottom:18px;width:fit-content}
+.tab{padding:7px 16px;border-radius:var(--rpill);font-size:12.5px;font-weight:500;cursor:pointer;color:var(--text-lt);transition:var(--tb)}
+.tab.active{background:var(--card);color:var(--teal);font-weight:600;box-shadow:var(--sh-xs)}
+
+/* CALENDAR */
+.cal{background:var(--card);border-radius:var(--rlg);padding:20px;border:1px solid var(--border);box-shadow:var(--sh-xs)}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.calm{font-family:var(--ffd);font-size:15px;font-weight:700;color:var(--text)}
+.calnv{display:flex;gap:6px}
+.calnb{width:28px;height:28px;border-radius:50%;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-mid);transition:var(--tf)}
+.calnb:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.caldow{text-align:center;font-size:10px;font-weight:600;color:var(--text-lt);padding:3px 0;letter-spacing:.5px}
+.calday{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;cursor:pointer;transition:var(--tf);color:var(--text-mid);position:relative}
+.calday:hover:not(.empty){background:rgba(0,198,215,.08)}
+.calday.today{font-weight:700;color:var(--teal)}
+.calday.today::after{content:'';position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--teal)}
+.calday.hasev::before{content:'';position:absolute;bottom:1px;width:4px;height:4px;border-radius:50%;background:var(--amber)}
+.calday.sel{background:var(--teal);color:#fff;font-weight:600}
+.calday.sel::after,.calday.sel::before{display:none}
+.calday.othm{color:var(--border);cursor:default}
+.calday.empty{pointer-events:none}
+.calleg{display:flex;gap:14px;margin-top:14px}
+.cll{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--text-lt)}
+.cld{width:8px;height:8px;border-radius:50%}
+
+/* ══ DETAIL PANEL ══ */
+.detgrid{display:grid;grid-template-columns:1fr 320px;gap:18px}
+.dethdr{background:linear-gradient(135deg,var(--navy),var(--navy-lt));border-radius:var(--rlg);padding:26px;margin-bottom:18px;position:relative;overflow:hidden}
+.dethdr::after{content:'';position:absolute;right:-40px;bottom:-40px;width:200px;height:200px;border-radius:50%;background:rgba(0,198,215,.07)}
+.dettype{font-family:var(--ffd);font-size:22px;font-weight:700;color:#fff;margin-bottom:4px}
+.detid{font-family:var(--ffm);font-size:11px;color:rgba(255,255,255,.35);margin-bottom:18px}
+.detdt{display:flex;gap:22px;flex-wrap:wrap}
+.detdti{display:flex;align-items:center;gap:7px;font-size:13px;color:rgba(255,255,255,.65)}
+.detdti svg{color:var(--teal)}
+.detbadge{position:absolute;top:26px;right:26px;padding:5px 13px;border-radius:var(--rpill);font-size:11.5px;font-weight:600;background:rgba(6,214,160,.18);color:var(--mint);border:1px solid rgba(6,214,160,.28)}
+.clicard{background:var(--card);border-radius:var(--rlg);padding:22px;border:1px solid var(--border);display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.cliav{width:66px;height:66px;border-radius:var(--rmd);background:linear-gradient(135deg,var(--navy-mid),var(--navy));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--teal);flex-shrink:0;border:2px solid rgba(0,198,215,.18)}
+.clina{font-family:var(--ffd);font-size:17px;font-weight:700;color:var(--text);margin-bottom:2px}
+.clisp{font-size:12.5px;color:var(--teal);font-weight:500;margin-bottom:6px}
+.clirat{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-lt)}
+.cliact{margin-left:auto;display:flex;gap:8px}
+.infrow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.infcard{background:var(--card);border-radius:var(--rmd);padding:18px;border:1px solid var(--border)}
+.infic{width:34px;height:34px;border-radius:var(--rsm);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.inflbl{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-lt);margin-bottom:5px}
+.infval{font-size:13.5px;font-weight:600;color:var(--text);line-height:1.4}
+.infsub{font-size:11.5px;color:var(--text-lt);margin-top:2px}
+.prepcard{background:rgba(0,198,215,.03);border-radius:var(--rmd);padding:18px;border:1px solid rgba(0,198,215,.12);margin-bottom:18px}
+.prept{font-size:10.5px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px}
+.prepi{display:flex;align-items:flex-start;gap:9px;padding:7px 0;font-size:12.5px;color:var(--text-mid);border-bottom:1px solid rgba(0,198,215,.08);line-height:1.4}
+.prepi:last-child{border-bottom:none;padding-bottom:0}
+.prepd{width:6px;height:6px;border-radius:50%;background:var(--teal);flex-shrink:0;margin-top:5px}
+.actrow{display:flex;gap:10px}
+
+/* ══ TIMELINE ══ */
+.tlpc{background:linear-gradient(135deg,var(--navy),var(--navy-lt));border-radius:var(--rlg);padding:24px;margin-bottom:18px}
+.tlptt{font-family:var(--ffd);font-size:16px;font-weight:700;color:#fff;margin-bottom:4px}
+.tlpts{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:16px}
+.tlpb{height:8px;background:rgba(255,255,255,.1);border-radius:var(--rpill);overflow:hidden}
+.tlpbf{height:100%;border-radius:var(--rpill);background:linear-gradient(90deg,var(--teal),var(--mint));width:0;transition:width 1.4s var(--ease)}
+.tlpct{font-family:var(--ffd);font-size:36px;font-weight:800;color:#fff;margin-top:10px}
+
+.tlit{display:flex;gap:16px;position:relative}
+.tlit::after{content:'';position:absolute;left:19px;top:40px;height:calc(100% - 0px);width:2px;background:linear-gradient(to bottom,rgba(0,198,215,.3),rgba(0,198,215,.05))}
+.tlit:last-child::after{display:none}
+.tldw{width:40px;height:40px;border-radius:50%;border:2px solid rgba(0,198,215,.3);background:var(--card);display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;z-index:1;margin-bottom:24px}
+.tldw.done{background:var(--teal);border-color:var(--teal)}
+.tldw.act{border-color:var(--teal);animation:pring 2.5s ease-in-out infinite}
+@keyframes pring{0%{box-shadow:0 0 0 0 rgba(0,198,215,.25)}70%{box-shadow:0 0 0 12px rgba(0,198,215,0)}100%{box-shadow:0 0 0 0 rgba(0,198,215,0)}}
+.tlc{flex:1;padding-top:8px}
+.tlph{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:3px}
+.tlnm{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px}
+.tldt{font-size:11.5px;color:var(--text-lt);font-family:var(--ffm);margin-bottom:5px}
+.tldsc{font-size:12px;color:var(--text-lt);line-height:1.5;margin-bottom:18px}
+.tltag{display:inline-flex;padding:2px 9px;border-radius:var(--rpill);font-size:10px;font-weight:600;margin-top:2px}
+.tltag.done{background:rgba(6,214,160,.1);color:#059669}
+.tltag.act{background:rgba(0,198,215,.1);color:var(--teal-dk)}
+.tltag.up{background:rgba(255,183,3,.08);color:#92400E}
+
+/* ══ MEDICATIONS (Full) ══ */
+.medhc{background:linear-gradient(135deg,var(--navy),var(--navy-mid));border-radius:var(--rlg);padding:22px 26px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between}
+.mhcl{color:#fff}
+.mhcl .mhdt{font-size:12px;color:rgba(255,255,255,.45);margin-bottom:4px}
+.mhcl .mhtt{font-family:var(--ffd);font-size:18px;font-weight:700}
+.mhcr{display:flex;gap:12px}
+.mhst{background:rgba(255,255,255,.07);border-radius:var(--rmd);padding:12px 16px;text-align:center;border:1px solid rgba(255,255,255,.08)}
+.mhsv{font-family:var(--ffd);font-size:20px;font-weight:700;color:#fff}
+.mhsl{font-size:10px;color:rgba(255,255,255,.4);margin-top:1px}
+.mtg{margin-bottom:18px}
+.mtgl{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:700;color:var(--text-lt);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border-lt)}
+.mfull{display:flex;align-items:center;gap:14px;padding:14px;border-radius:var(--rmd);background:var(--card);border:1px solid var(--border);margin-bottom:10px;transition:var(--tb)}
+.mfull:hover{box-shadow:var(--sh-sm)}
+.mfic{width:40px;height:40px;border-radius:var(--rsm);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mfnm{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px}
+.mfds{font-size:12px;color:var(--text-lt)}
+.mftm{font-family:var(--ffm);font-size:12px;color:var(--teal);font-weight:500}
+.mfck{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--tf);color:transparent;flex-shrink:0}
+.mfck.done{background:var(--mint);border-color:var(--mint);color:#fff}
+.mfck:hover:not(.done){border-color:var(--mint)}
+
+/* ══ REPORTS (Full) ══ */
+.repfil{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.repfb{padding:6px 14px;border-radius:var(--rpill);font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text-lt);transition:var(--tf)}
+.repfb.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.rfit{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--rmd);background:var(--card);border:1px solid var(--border);margin-bottom:10px;cursor:pointer;transition:var(--tb)}
+.rfit:hover{box-shadow:var(--sh-sm);transform:translateX(3px)}
+.rfic{width:44px;height:44px;border-radius:var(--rmd);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rfic.lab{background:rgba(0,198,215,.09)}.rfic.img{background:rgba(139,92,246,.09)}.rfic.con{background:rgba(6,214,160,.09)}
+.rfnm{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px}
+.rfmeta{display:flex;gap:8px;align-items:center}
+.rfdt{font-size:11.5px;color:var(--text-lt)}
+.rftb{padding:2px 8px;border-radius:var(--rpill);font-size:10px;font-weight:600}
+.rftb.lab{background:rgba(0,198,215,.10);color:var(--teal-dk)}.rftb.img{background:rgba(139,92,246,.10);color:#6D28D9}.rftb.con{background:rgba(6,214,160,.10);color:#059669}
+.rfact{margin-left:auto;display:flex;gap:6px}
+.rfbtn{padding:6px 13px;border-radius:var(--rpill);font-size:11px;font-weight:600;cursor:pointer;transition:var(--tf);border:1px solid var(--border);background:var(--bg);color:var(--text-lt)}
+.rfbtn:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+.rfbtn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+
+/* ══ UPLOAD (Full) ══ */
+.upzone{border:2px dashed var(--border);border-radius:var(--rlg);padding:50px 30px;text-align:center;cursor:pointer;transition:var(--tb);margin-bottom:18px}
+.upzone:hover{border-color:var(--teal);background:rgba(0,198,215,.03)}
+.upic{width:60px;height:60px;border-radius:50%;background:rgba(0,198,215,.08);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.uptt{font-family:var(--ffd);font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px}
+.upst{font-size:13px;color:var(--text-lt);margin-bottom:14px}
+.upfmt{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.upf{padding:3px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rpill);font-size:10.5px;color:var(--text-lt)}
+.upit{display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--rmd);background:var(--card);border:1px solid var(--border);margin-bottom:10px}
+.uiic{width:36px;height:36px;border-radius:var(--rsm);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.uinm{font-size:13px;font-weight:600;color:var(--text);margin-bottom:1px}
+.uimt{font-size:11px;color:var(--text-lt)}
+.uist{margin-left:auto;padding:3px 10px;border-radius:var(--rpill);font-size:10px;font-weight:600;background:rgba(6,214,160,.1);color:#059669;flex-shrink:0}
+
+/* ══ NOTIFICATIONS (Full) ══ */
+.notfil{display:flex;gap:6px;margin-bottom:16px}
+.notfb{padding:5px 12px;border-radius:var(--rpill);font-size:11.5px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text-lt);transition:var(--tf)}
+.notfb.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.noit{display:flex;gap:14px;padding:16px;border-radius:var(--rmd);background:var(--card);border:1px solid var(--border);margin-bottom:10px;cursor:pointer;transition:var(--tb);position:relative;overflow:hidden}
+.noit.unread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px}
+.noit.unread.appt::before{background:var(--teal)}.noit.unread.med::before{background:var(--amber)}.noit.unread.rep::before{background:var(--mint)}.noit.unread.alert::before{background:var(--coral)}
+.noit:hover{box-shadow:var(--sh-sm)}
+.noiic{width:40px;height:40px;border-radius:var(--rsm);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.noiic.appt{background:rgba(0,198,215,.09)}.noiic.med{background:rgba(255,183,3,.09)}.noiic.rep{background:rgba(6,214,160,.09)}.noiic.alert{background:rgba(239,71,111,.09)}
+.noitt{font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:3px}
+.noitb{font-size:12.5px;color:var(--text-lt);line-height:1.45;margin-bottom:4px}
+.noits{font-size:11px;color:var(--text-lt);font-family:var(--ffm)}
+.udot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0;margin-top:4px}
+
+/* ══ BUTTONS ══ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 22px;border-radius:var(--rpill);font-size:13.5px;font-weight:600;font-family:var(--ffb);cursor:pointer;border:none;transition:var(--tb);text-decoration:none;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-p{background:linear-gradient(135deg,var(--teal),var(--teal-dk));color:#fff;box-shadow:var(--sh-teal)}
+.btn-p:hover{box-shadow:var(--sh-teal-lg);transform:translateY(-1px)}
+.btn-ol{background:transparent;border:1.5px solid rgba(255,255,255,.2);color:rgba(255,255,255,.65)}
+.btn-ol:hover{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.35)}
+.btn-olt{background:transparent;border:1.5px solid var(--teal);color:var(--teal)}
+.btn-olt:hover{background:rgba(0,198,215,.08)}
+.btn-danger{background:rgba(239,71,111,.08);color:var(--coral);border:1.5px solid rgba(239,71,111,.18)}
+.btn-danger:hover{background:rgba(239,71,111,.14)}
+.btn-ghost{background:var(--bg);color:var(--text-mid);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--border)}
+.btn-sm{padding:7px 15px;font-size:12px}
+.btn-lg{padding:14px 34px;font-size:16px}
+.wfull{width:100%}
+
+/* ANIMATIONS */
+@keyframes aup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.a1{animation:aup .5s var(--ease) .05s both}
+.a2{animation:aup .5s var(--ease) .12s both}
+.a3{animation:aup .5s var(--ease) .19s both}
+.a4{animation:aup .5s var(--ease) .26s both}
+.a5{animation:aup .5s var(--ease) .33s both}
+.a6{animation:aup .5s var(--ease) .40s both}
+
+/* UTILS */
+.flex{display:flex}.itc{align-items:center}.jtb{justify-content:space-between}
+.g6{gap:6px}.g8{gap:8px}.g10{gap:10px}.g12{gap:12px}
+.mt4{margin-top:4px}.mt6{margin-top:6px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}
+.tl{color:var(--teal)}.mn{color:var(--mint)}.am{color:var(--amber)}.co{color:var(--coral)}
+.mo{font-family:var(--ffm)}.di{font-family:var(--ffd)}
+.fw6{font-weight:600}.fw7{font-weight:700}.fw8{font-weight:800}
+.f11{font-size:11px}.f12{font-size:12px}.f13{font-size:13px}.f14{font-size:14px}
+.tlt{color:var(--text-lt)}.tmd{color:var(--text-mid)}
+.wf{width:100%}
+
+*{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- SVG ICONS -->
+<svg style="display:none" aria-hidden="true"><defs>
+<symbol id="ic-grid" viewBox="0 0 18 18"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="currentColor"/></symbol>
+<symbol id="ic-cal" viewBox="0 0 18 18"><rect x="2" y="3" width="14" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 7h14M6 1v4M12 1v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="6" cy="11" r="1" fill="currentColor"/><circle cx="9" cy="11" r="1" fill="currentColor"/><circle cx="12" cy="11" r="1" fill="currentColor"/></symbol>
+<symbol id="ic-pulse" viewBox="0 0 18 18"><path d="M1 9h4l2-6 4 12 2-6h4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-pill" viewBox="0 0 18 18"><path d="M6.5 11.5l5-5M3.7 9l5.3 5.3a3.7 3.7 0 005.3-5.3L9 3.7a3.7 3.7 0 00-5.3 5.3z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="ic-file" viewBox="0 0 18 18"><path d="M11 2H5a1 1 0 00-1 1v12a1 1 0 001 1h8a1 1 0 001-1V7l-3-5z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M11 2v5h4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M6 11h6M6 14h4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="ic-upload" viewBox="0 0 18 18"><path d="M3 14v1.5a1 1 0 001 1h10a1 1 0 001-1V14" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M9 11V4M6 7l3-3 3 3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-bell" viewBox="0 0 18 18"><path d="M9 2a5 5 0 00-5 5v4l-1.5 2.5h13L14 11V7a5 5 0 00-5-5z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M7 15.5a2 2 0 004 0" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="ic-user" viewBox="0 0 18 18"><circle cx="9" cy="6.5" r="3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M3 17a6 6 0 0112 0" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="ic-search" viewBox="0 0 18 18"><circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M12 12l4 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="ic-chevr" viewBox="0 0 18 18"><path d="M6 4l6 5-6 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-chevl" viewBox="0 0 18 18"><path d="M12 4L6 9l6 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-check" viewBox="0 0 18 18"><path d="M3.5 9.5l4 4 7-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-clock" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M9 5v4l3 2" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="ic-loc" viewBox="0 0 18 18"><path d="M9 2a5 5 0 00-5 5c0 3.5 5 9 5 9s5-5.5 5-9a5 5 0 00-5-5z" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="9" cy="7" r="1.5" stroke="currentColor" stroke-width="1.5" fill="none"/></symbol>
+<symbol id="ic-video" viewBox="0 0 18 18"><rect x="1" y="5" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M11 9l6-3v6l-6-3z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></symbol>
+<symbol id="ic-phone" viewBox="0 0 18 18"><path d="M4 2h3l2 3.5-1.5 1.5a9 9 0 003.5 3.5L12.5 9 16 11v3a1 1 0 01-1 1C7 15 3 11 3 4a1 1 0 011-1l0-.5z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-eye" viewBox="0 0 18 18"><path d="M1 9S4 4 9 4s8 5 8 5-3 5-8 5-8-5-8-5z" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="9" cy="9" r="2" stroke="currentColor" stroke-width="1.5" fill="none"/></symbol>
+<symbol id="ic-settings" viewBox="0 0 18 18"><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M9 2v2M9 14v2M2 9h2M14 9h2M4.2 4.2l1.4 1.4M12.4 12.4l1.4 1.4M4.2 13.8l1.4-1.4M12.4 5.6l1.4-1.4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="ic-dl" viewBox="0 0 18 18"><path d="M9 3v9M5 8l4 4 4-4M3 15h12" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-star" viewBox="0 0 18 18"><path d="M9 2l2.2 5h5.3l-4.2 3 1.6 5.3L9 12.5 4 15.3l1.6-5.3L1.5 7H6.8L9 2z" fill="currentColor"/></symbol>
+<symbol id="ic-ar" viewBox="0 0 18 18"><path d="M3 9h12M11 5l4 4-4 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-plus" viewBox="0 0 18 18"><path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="ic-mic" viewBox="0 0 18 18"><rect x="6" y="1" width="6" height="9" rx="3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M3 9a6 6 0 0012 0M9 15v3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="ic-x" viewBox="0 0 18 18"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="ic-pdf" viewBox="0 0 18 18"><path d="M11 2H5a1 1 0 00-1 1v12a1 1 0 001 1h8a1 1 0 001-1V7l-3-5z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M11 2v5h4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M6.5 11.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5h-1v1.5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 1 — WELCOME
+══════════════════════════════════════════════ -->
+<div id="s-welcome" class="screen active">
+  <div class="w-bg"></div>
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+
+  <div class="ecg-wrap">
+    <svg class="ecg-svg" viewBox="0 0 1440 200" preserveAspectRatio="none">
+      <path class="ecg-glow" id="ecg-g" d="M0,100 L50,100 Q60,80 80,100 L95,100 L102,112 L110,15 L118,148 L125,100 L140,100 Q158,77 175,100 L288,100 L338,100 Q348,80 368,100 L383,100 L390,112 L398,15 L406,148 L413,100 L428,100 Q446,77 463,100 L576,100 L626,100 Q636,80 656,100 L671,100 L678,112 L686,15 L694,148 L701,100 L716,100 Q734,77 751,100 L864,100 L914,100 Q924,80 944,100 L959,100 L966,112 L974,15 L982,148 L989,100 L1004,100 Q1022,77 1039,100 L1152,100 L1202,100 Q1212,80 1232,100 L1247,100 L1254,112 L1262,15 L1270,148 L1277,100 L1292,100 Q1310,77 1327,100 L1440,100"/>
+      <path class="ecg-path" id="ecg-main" d="M0,100 L50,100 Q60,80 80,100 L95,100 L102,112 L110,15 L118,148 L125,100 L140,100 Q158,77 175,100 L288,100 L338,100 Q348,80 368,100 L383,100 L390,112 L398,15 L406,148 L413,100 L428,100 Q446,77 463,100 L576,100 L626,100 Q636,80 656,100 L671,100 L678,112 L686,15 L694,148 L701,100 L716,100 Q734,77 751,100 L864,100 L914,100 Q924,80 944,100 L959,100 L966,112 L974,15 L982,148 L989,100 L1004,100 Q1022,77 1039,100 L1152,100 L1202,100 Q1212,80 1232,100 L1247,100 L1254,112 L1262,15 L1270,148 L1277,100 L1292,100 Q1310,77 1327,100 L1440,100"/>
+    </svg>
+  </div>
+
+  <div class="sf sf1">
+    <div class="sf-lbl">Blood Pressure</div>
+    <div class="sf-val">120<div class="sf-unit">/ 80</div></div>
+    <div class="sf-note"><div class="pdot"></div><span style="color:var(--mint)">Normal range</span></div>
+  </div>
+  <div class="sf sf2">
+    <div class="sf-lbl">Heart Rate</div>
+    <div class="sf-val">72<div class="sf-unit">bpm</div></div>
+    <div class="sf-note"><div class="pdot"></div><span style="color:var(--mint)">Healthy</span></div>
+  </div>
+  <div class="sf sf3">
+    <div class="sf-lbl">Next Appointment</div>
+    <div class="sf-val" style="font-size:19px;flex-direction:column;gap:2px;align-items:flex-start">
+      June 28, 2026
+    </div>
+    <div class="sf-note" style="color:rgba(255,255,255,.42)">Cardiology · 10:30 AM</div>
+  </div>
+
+  <div class="w-hero">
+    <div class="w-logo">
+      <div class="lmark">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 5v8M10 9h8M6 14H4M24 14h-2M7.5 19l4.5-4.5M20.5 8.5l-4.5 4.5" stroke="white" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="14" r="4.5" stroke="white" stroke-width="1.5" fill="none"/></svg>
+      </div>
+      <div class="lwrd">Medi<span>Core</span></div>
+    </div>
+    <div class="w-eyebrow">Patient Health Portal</div>
+    <h1 class="w-hl">Your health,<br><em>beautifully managed</em></h1>
+    <p class="w-body">Appointments, medications, reports, and your complete treatment timeline — all in one secure portal designed around you.</p>
+    <div class="w-acts">
+      <button class="btn btn-p btn-lg" onclick="navigate('s-login')">
+        <svg width="16" height="16"><use href="#ic-user"/></svg>Sign In
+      </button>
+      <button class="btn btn-ol btn-lg" onclick="navigate('s-login')">
+        Create Account<svg width="16" height="16"><use href="#ic-ar"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 2 — LOGIN
+══════════════════════════════════════════════ -->
+<div id="s-login" class="screen">
+  <div class="l-bg"></div>
+  <div class="orb" style="width:420px;height:420px;background:var(--teal);top:-150px;left:-110px;opacity:.06;animation:orf 9s ease-in-out infinite"></div>
+  <div class="orb" style="width:320px;height:320px;background:var(--mint);bottom:-110px;right:-90px;opacity:.06;animation:orf 7s ease-in-out -3s infinite"></div>
+
+  <div class="lcard">
+    <div class="ll-logo">
+      <div class="ll-mark">
+        <svg width="20" height="20" viewBox="0 0 28 28" fill="none"><path d="M14 5v8M10 9h8" stroke="white" stroke-width="2.5" stroke-linecap="round"/><circle cx="14" cy="14" r="4.5" stroke="white" stroke-width="1.5" fill="none"/></svg>
+      </div>
+      <span class="ll-txt">MediCore</span>
+    </div>
+    <h2 class="l-title">Welcome back</h2>
+    <p class="l-sub">Sign in to access your secure patient portal</p>
+
+    <div class="fg">
+      <label class="flbl">Email address</label>
+      <div class="fw">
+        <input class="fi" type="email" placeholder="alex.morgan@email.com">
+        <span class="fic"><svg width="16" height="16"><use href="#ic-user"/></svg></span>
+      </div>
+    </div>
+    <div class="fg">
+      <label class="flbl">Password</label>
+      <div class="fw">
+        <input class="fi" type="password" id="pwd" placeholder="Enter your password">
+        <span class="fic" onclick="togglePwd()" style="cursor:pointer">
+          <svg width="16" height="16" id="eyeic"><use href="#ic-eye"/></svg>
+        </span>
+      </div>
+    </div>
+    <div class="frow">
+      <label class="ckw"><input type="checkbox" checked><span class="cklbl">Keep me signed in</span></label>
+      <a href="#" class="flnk">Forgot password?</a>
+    </div>
+    <button class="btn btn-p wfull" onclick="loginGo()" style="padding:14px;font-size:15px">
+      Sign in to portal<svg width="16" height="16"><use href="#ic-ar"/></svg>
+    </button>
+    <div class="div-row"><div class="divl"></div><span class="divt">or continue with</span><div class="divl"></div></div>
+    <button class="biobtn"><svg width="16" height="16"><use href="#ic-mic"/></svg>Face ID / Biometric login</button>
+    <p class="reglnk">New patient?<a href="#" onclick="loginGo()">Create your account</a></p>
+    <p style="text-align:center;margin-top:12px;font-size:10.5px;color:rgba(255,255,255,.22)">
+      🔒 256-bit encrypted · HIPAA compliant · NHS certified
+    </p>
+  </div>
+  <button class="btn btn-ghost" style="position:absolute;bottom:26px;left:26px;font-size:12px;padding:7px 14px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:rgba(255,255,255,.45)" onclick="navigate('s-welcome')">
+    <svg width="13" height="13"><use href="#ic-chevl"/></svg>Back
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 3-… — DASHBOARD
+══════════════════════════════════════════════ -->
+<div id="s-dashboard" class="screen">
+<div class="dl">
+
+  <!-- SIDEBAR -->
+  <aside class="sb">
+    <div class="sbh">
+      <div class="sblogo">
+        <div class="sbm"><svg width="18" height="18" viewBox="0 0 28 28" fill="none"><path d="M14 5v8M10 9h8" stroke="white" stroke-width="2.5" stroke-linecap="round"/><circle cx="14" cy="14" r="4.5" stroke="white" stroke-width="1.5" fill="none"/></svg></div>
+        <span class="sbt">MediCore</span>
+      </div>
+    </div>
+    <nav class="sbnav">
+      <div class="nsec">Main</div>
+      <a class="ni-nav active" data-panel="panel-overview" onclick="showPanel('panel-overview',this);return false">
+        <div class="nic"><svg width="18" height="18"><use href="#ic-grid"/></svg></div>Patient Dashboard
+      </a>
+      <a class="ni-nav" data-panel="panel-appointments" onclick="showPanel('panel-appointments',this);return false">
+        <div class="nic"><svg width="18" height="18"><use href="#ic-cal"/></svg></div>Appointments
+      </a>
+      <div class="nsec">My Health</div>
+      <a class="ni-nav" data-panel="panel-timeline" onclick="showPanel('panel-timeline',this);return false">
+        <div class="nic"><svg width="18" height="18"><use href="#ic-pulse"/></svg></div>Treatment Timeline
+      </a>
+      <a class="ni-nav" data-panel="panel-medications" onclick="showPanel('panel-medications',this);return false">
+        <div class="nic"><svg width="18" height="18"><use href="#ic-pill"/></svg></div>Medication Reminders
+        <span class="nbadge">3</span>
+      </a>
+      <a class="ni-nav" data-panel="panel-reports" onclick="showPanel('panel-reports',this);return false">
+        <div class="nic"><svg width="18" height="18"><use href="#ic-file"/></svg></div>Reports
+      </a>
+      <div class="nsec">Documents</div>
+      <a class="ni-nav" data-panel="panel-upload" onclick="showPanel('panel-upload',this);return false">
+        <div class="nic"><svg width="18" height="18"><use href="#ic-upload"/></svg></div>Upload Documents
+      </a>
+      <a class="ni-nav" data-panel="panel-notifications" onclick="showPanel('panel-notifications',this);return false">
+        <div class="nic"><svg width="18" height="18"><use href="#ic-bell"/></svg></div>Notifications
+        <span class="nbadge" style="background:var(--teal)">4</span>
+      </a>
+    </nav>
+    <div class="sbf">
+      <div class="sbpt">
+        <div class="ptav">AM</div>
+        <div><div class="ptn">Alex Morgan</div><div class="ptid">PID-2024-0451</div></div>
+        <div class="sbset"><svg width="15" height="15"><use href="#ic-settings"/></svg></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <main class="ma">
+
+  <!-- ══════════════════════════════
+       PANEL: PATIENT DASHBOARD
+  ══════════════════════════════ -->
+  <div id="panel-overview" class="panel active">
+    <div class="tb">
+      <div class="tb-t">
+        <div class="tb-title">Patient Dashboard</div>
+        <div class="tb-sub">Friday, 26 June 2026 · Good morning, Alex</div>
+      </div>
+      <div class="tb-r">
+        <div class="sbox"><svg width="13" height="13" style="color:var(--text-lt);flex-shrink:0"><use href="#ic-search"/></svg><input type="text" placeholder="Search records..."></div>
+        <div class="icbtn" onclick="showPanel('panel-notifications',document.querySelector('[data-panel=panel-notifications]'))"><svg width="15" height="15"><use href="#ic-bell"/></svg><div class="dot"></div></div>
+        <div class="tbav">AM</div>
+      </div>
+    </div>
+    <div class="cs">
+      <div class="bnr a1">
+        <div class="bnl">
+          <div class="bng">Good morning 👋</div>
+          <div class="bnn">Alex Morgan</div>
+          <div class="bns"><div class="pdot"></div>Active patient · Primary Care Plan</div>
+        </div>
+        <div class="bnm">
+          <div class="bmi"><div class="bmv">65<span style="font-size:13px;font-weight:400;color:rgba(255,255,255,.45);font-family:var(--ffb)">%</span></div><div class="bml">Treatment<br>Progress</div></div>
+          <div class="bmdiv"></div>
+          <div class="bmi"><div class="bmv">2</div><div class="bml">Days to Next<br>Appointment</div></div>
+          <div class="bmdiv"></div>
+          <div class="bmi"><div class="bmv">4</div><div class="bml">Active<br>Medications</div></div>
+        </div>
+      </div>
+      <div class="sr">
+        <div class="sc tl a2" onclick="showPanel('panel-appointments',document.querySelector('[data-panel=panel-appointments]'))">
+          <div class="sic tl"><svg width="20" height="20" style="color:var(--teal)"><use href="#ic-cal"/></svg></div>
+          <div class="sv">Jun 28</div><div class="sl">Next Appointment</div>
+          <div class="sn tl">Cardiology · 10:30 AM</div>
+        </div>
+        <div class="sc mn a3" onclick="showPanel('panel-medications',document.querySelector('[data-panel=panel-medications]'))">
+          <div class="sic mn"><svg width="20" height="20" style="color:var(--mint)"><use href="#ic-pill"/></svg></div>
+          <div class="sv">4</div><div class="sl">Active Medications</div>
+          <div class="sn mn">3 reminders today</div>
+        </div>
+        <div class="sc am a4" onclick="showPanel('panel-reports',document.querySelector('[data-panel=panel-reports]'))">
+          <div class="sic am"><svg width="20" height="20" style="color:var(--amber)"><use href="#ic-file"/></svg></div>
+          <div class="sv">2</div><div class="sl">New Reports</div>
+          <div class="sn am">Awaiting your review</div>
+        </div>
+        <div class="sc co a5" onclick="showPanel('panel-upload',document.querySelector('[data-panel=panel-upload]'))">
+          <div class="sic co"><svg width="20" height="20" style="color:var(--coral)"><use href="#ic-upload"/></svg></div>
+          <div class="sv">5</div><div class="sl">Documents Uploaded</div>
+          <div class="sn" style="color:var(--text-lt)">Last: 3 days ago</div>
+        </div>
+      </div>
+      <div class="cg">
+        <div class="cl">
+          <div class="card a3">
+            <div class="ch"><span class="ct">Upcoming Appointments</span><a class="ca" onclick="showPanel('panel-appointments',document.querySelector('[data-panel=panel-appointments]'))">View all →</a></div>
+            <div class="ai conf" onclick="showPanel('panel-detail',document.querySelector('[data-panel=panel-detail]'))">
+              <div class="ai-dt"><div class="ai-day">28</div><div class="ai-mon">Jun</div></div>
+              <div class="ai-info"><div class="ai-type">Cardiology Follow-up</div><div class="ai-dr">Dr. Sarah Chen · Heart & Vascular Centre</div><div class="ai-time">10:30 AM · In-person</div></div>
+              <span class="ai-bk conf">Confirmed</span>
+            </div>
+            <div class="ai pend">
+              <div class="ai-dt"><div class="ai-day">03</div><div class="ai-mon">Jul</div></div>
+              <div class="ai-info"><div class="ai-type">Blood Work Review</div><div class="ai-dr">Dr. Michael Torres · Lab Medicine</div><div class="ai-time">2:00 PM · In-person</div></div>
+              <span class="ai-bk pend">Pending</span>
+            </div>
+            <div class="ai tele">
+              <div class="ai-dt"><div class="ai-day">10</div><div class="ai-mon">Jul</div></div>
+              <div class="ai-info"><div class="ai-type">Telehealth Check-in</div><div class="ai-dr">Dr. Sarah Chen · Cardiology</div><div class="ai-time">11:00 AM · Video call</div></div>
+              <span class="ai-bk tele">Telehealth</span>
+            </div>
+          </div>
+          <div class="card a4">
+            <div class="ch"><span class="ct">Recent Reports</span><a class="ca" onclick="showPanel('panel-reports',document.querySelector('[data-panel=panel-reports]'))">View all →</a></div>
+            <div class="ri"><div class="ric"><svg width="17" height="17" style="color:var(--teal)"><use href="#ic-file"/></svg></div><div><div class="rin">Blood Panel Report</div><div class="rid">26 Jun 2026 · Lab Results</div></div><div class="ridl"><svg width="13" height="13"><use href="#ic-dl"/></svg></div></div>
+            <div class="ri"><div class="ric" style="background:rgba(139,92,246,.09)"><svg width="17" height="17" style="color:#8B5CF6"><use href="#ic-mic"/></svg></div><div><div class="rin">Echocardiogram Report</div><div class="rid">15 Jun 2026 · Imaging</div></div><div class="ridl"><svg width="13" height="13"><use href="#ic-dl"/></svg></div></div>
+            <div class="ri"><div class="ric" style="background:rgba(6,214,160,.09)"><svg width="17" height="17" style="color:var(--mint)"><use href="#ic-file"/></svg></div><div><div class="rin">Consultation Notes · Dr. Chen</div><div class="rid">2 Jun 2026 · Consultation</div></div><div class="ridl"><svg width="13" height="13"><use href="#ic-dl"/></svg></div></div>
+          </div>
+        </div>
+        <div class="cr">
+          <div class="card a3">
+            <div class="ch"><span class="ct">Today's Medications</span><a class="ca" onclick="showPanel('panel-medications',document.querySelector('[data-panel=panel-medications]'))">Manage →</a></div>
+            <div class="mi">
+              <div class="mic" style="background:rgba(0,198,215,.09)"><svg width="15" height="15" style="color:var(--teal)"><use href="#ic-pill"/></svg></div>
+              <div style="flex:1"><div class="min">Metformin 500mg</div><div class="mid">1 tablet with breakfast</div></div>
+              <div class="mit">08:00</div>
+              <div class="mchk done" onclick="toggleChk(this)"><svg width="11" height="11"><use href="#ic-check"/></svg></div>
+            </div>
+            <div class="mi">
+              <div class="mic" style="background:rgba(255,183,3,.09)"><svg width="15" height="15" style="color:var(--amber)"><use href="#ic-pill"/></svg></div>
+              <div style="flex:1"><div class="min">Aspirin 81mg</div><div class="mid">1 tablet with water</div></div>
+              <div class="mit">08:00</div>
+              <div class="mchk done" onclick="toggleChk(this)"><svg width="11" height="11"><use href="#ic-check"/></svg></div>
+            </div>
+            <div class="mi">
+              <div class="mic" style="background:rgba(6,214,160,.09)"><svg width="15" height="15" style="color:var(--mint)"><use href="#ic-pill"/></svg></div>
+              <div style="flex:1"><div class="min">Lisinopril 10mg</div><div class="mid">1 tablet with dinner</div></div>
+              <div class="mit">20:00</div>
+              <div class="mchk" onclick="toggleChk(this)"><svg width="11" height="11"><use href="#ic-check"/></svg></div>
+            </div>
+            <div class="mi">
+              <div class="mic" style="background:rgba(139,92,246,.09)"><svg width="15" height="15" style="color:#8B5CF6"><use href="#ic-pill"/></svg></div>
+              <div style="flex:1"><div class="min">Atorvastatin 20mg</div><div class="mid">1 tablet at bedtime</div></div>
+              <div class="mit">22:00</div>
+              <div class="mchk" onclick="toggleChk(this)"><svg width="11" height="11"><use href="#ic-check"/></svg></div>
+            </div>
+          </div>
+          <div class="card a4">
+            <div class="ch"><span class="ct">Notifications</span><a class="ca" onclick="showPanel('panel-notifications',document.querySelector('[data-panel=panel-notifications]'))">See all →</a></div>
+            <div class="nif"><div class="nifd"></div><div><div class="nit">Your appointment with Dr. Chen is confirmed for Jun 28</div><div class="nits">2 hours ago</div></div></div>
+            <div class="nif"><div class="nifd am"></div><div><div class="nit">Time for evening medications: Lisinopril &amp; Atorvastatin</div><div class="nits">5 hours ago</div></div></div>
+            <div class="nif"><div class="nifd"></div><div><div class="nit">New lab report available: Blood Panel June 2026</div><div class="nits">Today · 09:14</div></div></div>
+            <div class="nif"><div class="nifd co"></div><div><div class="nit">Reminder: Fast for 6 hours before your appointment</div><div class="nits">Yesterday · 20:00</div></div></div>
+          </div>
+          <div class="card a5">
+            <div class="ch"><span class="ct">Upload Documents</span></div>
+            <div class="uzn" onclick="showPanel('panel-upload',document.querySelector('[data-panel=panel-upload]'))">
+              <div class="uzic"><svg width="22" height="22" style="color:var(--teal)"><use href="#ic-upload"/></svg></div>
+              <div class="uzt">Drop files here</div>
+              <div class="uzs">or click to browse</div>
+              <div class="uzfmt"><span class="uzf">PDF</span><span class="uzf">JPG</span><span class="uzf">PNG</span><span class="uzf">DICOM</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PANEL: APPOINTMENTS
+  ══════════════════════════════ -->
+  <div id="panel-appointments" class="panel">
+    <div class="tb">
+      <div class="tb-t"><div class="tb-title">Appointments</div><div class="tb-sub">Manage your upcoming, past, and rescheduled visits</div></div>
+      <div class="tb-r">
+        <div class="sbox"><svg width="13" height="13" style="color:var(--text-lt);flex-shrink:0"><use href="#ic-search"/></svg><input type="text" placeholder="Search appointments..."></div>
+        <button class="btn btn-p btn-sm"><svg width="14" height="14"><use href="#ic-plus"/></svg>New Appointment</button>
+        <div class="tbav">AM</div>
+      </div>
+    </div>
+    <div class="cs">
+      <div class="apl a1">
+        <!-- Calendar Column -->
+        <div>
+          <div class="cal mb16">
+            <div class="calh">
+              <span class="calm">June 2026</span>
+              <div class="calnv">
+                <div class="calnb"><svg width="12" height="12"><use href="#ic-chevl"/></svg></div>
+                <div class="calnb"><svg width="12" height="12"><use href="#ic-chevr"/></svg></div>
+              </div>
+            </div>
+            <div class="calgrid">
+              <div class="caldow">Mo</div><div class="caldow">Tu</div><div class="caldow">We</div><div class="caldow">Th</div><div class="caldow">Fr</div><div class="caldow">Sa</div><div class="caldow">Su</div>
+              <div class="calday">1</div><div class="calday">2</div><div class="calday">3</div><div class="calday">4</div><div class="calday">5</div><div class="calday">6</div><div class="calday">7</div>
+              <div class="calday">8</div><div class="calday">9</div><div class="calday">10</div><div class="calday">11</div><div class="calday">12</div><div class="calday">13</div><div class="calday">14</div>
+              <div class="calday">15</div><div class="calday">16</div><div class="calday">17</div><div class="calday">18</div><div class="calday">19</div><div class="calday">20</div><div class="calday">21</div>
+              <div class="calday">22</div><div class="calday">23</div><div class="calday">24</div><div class="calday">25</div><div class="calday today">26</div><div class="calday">27</div><div class="calday hasev sel" onclick="showPanel('panel-detail',document.querySelector('[data-panel=panel-detail]'))">28</div>
+              <div class="calday">29</div><div class="calday">30</div>
+            </div>
+            <div class="calleg">
+              <div class="cll"><div class="cld" style="background:var(--teal)"></div>Selected</div>
+              <div class="cll"><div class="cld" style="background:var(--amber)"></div>Appointment</div>
+              <div class="cll"><div class="cld" style="background:var(--teal);opacity:.4"></div>Today</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="ch"><span class="ct" style="font-size:13px">Upcoming Dates</span></div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--rsm);background:rgba(0,198,215,.05);border:1px solid rgba(0,198,215,.12)">
+                <div style="width:36px;height:36px;border-radius:8px;background:rgba(0,198,215,.12);display:flex;align-items:center;justify-content:center;font-family:var(--ffd);font-weight:800;color:var(--teal);font-size:13px;flex-shrink:0">28</div>
+                <div><div style="font-size:12.5px;font-weight:600;color:var(--text)">Cardiology Follow-up</div><div style="font-size:11px;color:var(--text-lt)">10:30 AM · Dr. Sarah Chen</div></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--rsm);background:var(--bg);border:1px solid var(--border)">
+                <div style="width:36px;height:36px;border-radius:8px;background:rgba(255,183,3,.10);display:flex;align-items:center;justify-content:center;font-family:var(--ffd);font-weight:800;color:var(--amber);font-size:11px;flex-shrink:0">Jul 3</div>
+                <div><div style="font-size:12.5px;font-weight:600;color:var(--text)">Blood Work Review</div><div style="font-size:11px;color:var(--text-lt)">2:00 PM · Dr. Michael Torres</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- List Column -->
+        <div>
+          <div class="flex itc jtb mb16">
+            <div class="tabrow">
+              <div class="tab active" onclick="switchTab(this,'tab-upcoming')">Upcoming</div>
+              <div class="tab" onclick="switchTab(this,'tab-past')">Past</div>
+              <div class="tab" onclick="switchTab(this,'tab-rescheduled')">Rescheduled</div>
+            </div>
+            <div style="display:flex;gap:4px;background:var(--bg);border-radius:var(--rsm);padding:3px;border:1px solid var(--border)">
+              <div style="padding:5px 12px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;background:#fff;color:var(--teal);box-shadow:var(--sh-xs)">List</div>
+              <div style="padding:5px 12px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;color:var(--text-lt)">Calendar</div>
+            </div>
+          </div>
+
+          <!-- Upcoming Tab -->
+          <div id="tab-upcoming">
+            <div class="ai conf" style="margin-bottom:12px" onclick="showPanel('panel-detail',document.querySelector('[data-panel=panel-detail]'))">
+              <div class="ai-dt"><div class="ai-day">28</div><div class="ai-mon">Jun</div></div>
+              <div class="ai-info"><div class="ai-type">Cardiology Follow-up</div><div class="ai-dr">Dr. Sarah Chen · Heart & Vascular Centre, Room 3B</div><div class="ai-time">10:30 AM · In-person</div></div>
+              <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+                <span class="ai-bk conf">Confirmed</span>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-olt btn-sm" onclick="event.stopPropagation()">Confirm</button>
+                  <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation()">Reschedule</button>
+                </div>
+              </div>
+            </div>
+            <div class="ai pend" style="margin-bottom:12px">
+              <div class="ai-dt"><div class="ai-day">03</div><div class="ai-mon">Jul</div></div>
+              <div class="ai-info"><div class="ai-type">Blood Work Review</div><div class="ai-dr">Dr. Michael Torres · Lab Medicine Department</div><div class="ai-time">2:00 PM · In-person</div></div>
+              <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+                <span class="ai-bk pend">Pending</span>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-p btn-sm" onclick="event.stopPropagation()">Confirm</button>
+                  <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation()">Reschedule</button>
+                </div>
+              </div>
+            </div>
+            <div class="ai tele" style="margin-bottom:12px">
+              <div class="ai-dt"><div class="ai-day">10</div><div class="ai-mon">Jul</div></div>
+              <div class="ai-info"><div class="ai-type">Telehealth Check-in</div><div class="ai-dr">Dr. Sarah Chen · Cardiology Department</div><div class="ai-time">11:00 AM · Video call</div></div>
+              <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+                <span class="ai-bk tele">Telehealth</span>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-olt btn-sm" onclick="event.stopPropagation()">
+                    <svg width="12" height="12"><use href="#ic-video"/></svg>Join
+                  </button>
+                  <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation()">Reschedule</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Past Tab (hidden) -->
+          <div id="tab-past" style="display:none">
+            <div class="ai" style="margin-bottom:12px;cursor:default;border-color:var(--border-lt)">
+              <div class="ai-dt" style="background:rgba(0,0,0,.04)"><div class="ai-day" style="color:var(--text-lt)">15</div><div class="ai-mon">Jun</div></div>
+              <div class="ai-info"><div class="ai-type">Annual Physical</div><div class="ai-dr">Dr. Priya Sharma · General Practice</div><div class="ai-time" style="color:var(--text-lt)">9:00 AM · Completed</div></div>
+              <span class="ai-bk" style="background:rgba(6,214,160,.10);color:#059669">Completed</span>
+            </div>
+            <div class="ai" style="margin-bottom:12px;cursor:default;border-color:var(--border-lt)">
+              <div class="ai-dt" style="background:rgba(0,0,0,.04)"><div class="ai-day" style="color:var(--text-lt)">02</div><div class="ai-mon">Jun</div></div>
+              <div class="ai-info"><div class="ai-type">Lab Test Review</div><div class="ai-dr">Dr. Michael Torres · Lab Medicine</div><div class="ai-time" style="color:var(--text-lt)">2:30 PM · Completed</div></div>
+              <span class="ai-bk" style="background:rgba(6,214,160,.10);color:#059669">Completed</span>
+            </div>
+          </div>
+          <!-- Rescheduled Tab (hidden) -->
+          <div id="tab-rescheduled" style="display:none">
+            <div class="ai" style="margin-bottom:12px;cursor:default">
+              <div class="ai-dt" style="background:rgba(139,92,246,.08)"><div class="ai-day" style="color:#8B5CF6">05</div><div class="ai-mon">Jul</div></div>
+              <div class="ai-info"><div class="ai-type">MRI Scan</div><div class="ai-dr">Radiology Department · was Jun 20</div><div class="ai-time" style="color:#8B5CF6">9:30 AM · Moved</div></div>
+              <span class="ai-bk rsch">Rescheduled</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PANEL: APPOINTMENT DETAIL
+  ══════════════════════════════ -->
+  <div id="panel-detail" class="panel">
+    <div class="tb">
+      <button class="backbtn" onclick="showPanel('panel-appointments',document.querySelector('[data-panel=panel-appointments]'))"><svg width="14" height="14"><use href="#ic-chevl"/></svg>Back to Appointments</button>
+      <div class="tb-t"><div class="tb-title">Appointment Details</div><div class="tb-sub">APT-2026-0073 · Cardiology Follow-up</div></div>
+      <div class="tb-r"><div class="icbtn"><svg width="15" height="15"><use href="#ic-bell"/></svg><div class="dot"></div></div><div class="tbav">AM</div></div>
+    </div>
+    <div class="cs">
+      <div class="detgrid a1">
+        <div>
+          <!-- Header Card -->
+          <div class="dethdr">
+            <div class="detbadge">✓ Confirmed</div>
+            <div class="dettype">Cardiology Follow-up</div>
+            <div class="detid">Reference: APT-2026-0073</div>
+            <div class="detdt">
+              <div class="detdti"><svg width="14" height="14"><use href="#ic-cal"/></svg>Sunday, 28 June 2026</div>
+              <div class="detdti"><svg width="14" height="14"><use href="#ic-clock"/></svg>10:30 AM – 11:15 AM</div>
+              <div class="detdti"><svg width="14" height="14"><use href="#ic-loc"/></svg>In-person</div>
+            </div>
+          </div>
+          <!-- Clinician Card -->
+          <div class="clicard">
+            <div class="cliav">SC</div>
+            <div>
+              <div class="clina">Dr. Sarah Chen</div>
+              <div class="clisp">Consultant Cardiologist</div>
+              <div class="clirat">
+                <svg width="12" height="12" style="color:var(--amber)"><use href="#ic-star"/></svg>
+                <strong style="color:var(--text)">4.9</strong> · 127 reviews · 12 years experience
+              </div>
+            </div>
+            <div class="cliact">
+              <button class="btn btn-ghost btn-sm"><svg width="14" height="14"><use href="#ic-phone"/></svg></button>
+              <button class="btn btn-olt btn-sm"><svg width="14" height="14"><use href="#ic-video"/></svg>Message</button>
+            </div>
+          </div>
+          <!-- Location & Telehealth -->
+          <div class="infrow">
+            <div class="infcard">
+              <div class="infic" style="background:rgba(0,198,215,.09)"><svg width="16" height="16" style="color:var(--teal)"><use href="#ic-loc"/></svg></div>
+              <div class="inflbl">Location</div>
+              <div class="infval">Heart & Vascular Centre</div>
+              <div class="infsub">Room 3B, 14 Medical Park Drive</div>
+              <div class="infsub mt4" style="color:var(--teal);font-weight:500;cursor:pointer">Get directions →</div>
+            </div>
+            <div class="infcard">
+              <div class="infic" style="background:rgba(6,214,160,.09)"><svg width="16" height="16" style="color:var(--mint)"><use href="#ic-video"/></svg></div>
+              <div class="inflbl">Telehealth Option</div>
+              <div class="infval">Video consultation</div>
+              <div class="infsub">Available if needed</div>
+              <div class="infsub mt4" style="color:var(--teal);font-weight:500;cursor:pointer">Join video call →</div>
+            </div>
+          </div>
+          <!-- Prep Notes -->
+          <div class="prepcard">
+            <div class="prept">📋 Preparation Instructions</div>
+            <div class="prepi"><div class="prepd"></div>Fast for 6 hours before your appointment — water and regular medications are allowed</div>
+            <div class="prepi"><div class="prepd"></div>Bring your blood pressure log from the last 2 weeks (home readings)</div>
+            <div class="prepi"><div class="prepd"></div>Carry a complete list of your current medications and dosages</div>
+            <div class="prepi"><div class="prepd"></div>Wear comfortable, loose-fitting clothing that allows easy chest access</div>
+            <div class="prepi"><div class="prepd"></div>Arrive at least 10 minutes early for registration and check-in</div>
+          </div>
+          <!-- Actions -->
+          <div class="actrow">
+            <button class="btn btn-p"><svg width="15" height="15"><use href="#ic-check"/></svg>Confirm Attendance</button>
+            <button class="btn btn-olt"><svg width="15" height="15"><use href="#ic-cal"/></svg>Reschedule</button>
+            <button class="btn btn-danger"><svg width="15" height="15"><use href="#ic-x"/></svg>Cancel Appointment</button>
+          </div>
+        </div>
+        <!-- Right sidebar -->
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div class="ch"><span class="ct">Appointment Progress</span></div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--text-mid)">Appointment booked</span><span style="color:var(--mint)">✓</span></div>
+                <div class="pbar"><div class="pbf" style="width:100%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--text-mid)">Confirmation received</span><span style="color:var(--mint)">✓</span></div>
+                <div class="pbar"><div class="pbf" style="width:100%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--text-mid)">Prep instructions sent</span><span style="color:var(--mint)">✓</span></div>
+                <div class="pbar"><div class="pbf" style="width:100%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--text-mid)">Appointment day</span><span class="mo f11" style="color:var(--amber)">2 days</span></div>
+                <div class="pbar"><div class="pbf" style="width:0" data-w="0"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><span class="ct">Related Documents</span></div>
+            <div class="ri"><div class="ric"><svg width="16" height="16" style="color:var(--teal)"><use href="#ic-file"/></svg></div><div><div class="rin">Blood Panel Report</div><div class="rid">26 Jun 2026</div></div><div class="ridl"><svg width="13" height="13"><use href="#ic-dl"/></svg></div></div>
+            <div class="ri"><div class="ric"><svg width="16" height="16" style="color:var(--teal)"><use href="#ic-file"/></svg></div><div><div class="rin">ECG Report – May 2026</div><div class="rid">28 May 2026</div></div><div class="ridl"><svg width="13" height="13"><use href="#ic-dl"/></svg></div></div>
+            <button class="btn btn-ghost wfull mt8" style="font-size:12px;padding:8px"><svg width="13" height="13"><use href="#ic-plus"/></svg>Attach document</button>
+          </div>
+          <div class="card">
+            <div class="ch"><span class="ct">Appointment Notes</span></div>
+            <textarea placeholder="Add notes for your visit..." style="width:100%;border:1px solid var(--border);border-radius:var(--rsm);padding:10px;font-size:13px;font-family:var(--ffb);resize:none;height:90px;outline:none;background:var(--bg);color:var(--text);transition:var(--tb)" onfocus="this.style.borderColor='var(--teal)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+            <button class="btn btn-ghost wfull mt8" style="font-size:12px;padding:8px">Save notes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PANEL: TREATMENT TIMELINE
+  ══════════════════════════════ -->
+  <div id="panel-timeline" class="panel">
+    <div class="tb">
+      <div class="tb-t"><div class="tb-title">Treatment Timeline</div><div class="tb-sub">Track your care journey from start to final assessment</div></div>
+      <div class="tb-r"><div class="icbtn"><svg width="15" height="15"><use href="#ic-bell"/></svg><div class="dot"></div></div><div class="tbav">AM</div></div>
+    </div>
+    <div class="cs">
+      <div class="tlpc a1">
+        <div class="tlptt">Treatment Progress</div>
+        <div class="tlpts">Primary Cardiovascular Care Plan · Started April 2026</div>
+        <div class="tlpb"><div class="tlpbf" data-w="65"></div></div>
+        <div class="tlpct">65<span>% complete — Phase 4 of 6</span></div>
+      </div>
+      <div class="cg a2" style="grid-template-columns:1fr 300px">
+        <div class="card">
+          <div class="ch mb20"><span class="ct">Care Journey Milestones</span></div>
+          <div>
+            <div class="tlit">
+              <div class="tldw done"><svg width="14" height="14" style="color:#fff"><use href="#ic-check"/></svg></div>
+              <div class="tlc"><div class="tlph">Phase 1</div><div class="tlnm">Initial Consultation</div><div class="tldt">15 Apr 2026</div><div class="tldsc">Initial assessment with Dr. Sarah Chen. Full cardiovascular risk assessment completed, family history reviewed.</div><span class="tltag done">Completed</span></div>
+            </div>
+            <div class="tlit">
+              <div class="tldw done"><svg width="14" height="14" style="color:#fff"><use href="#ic-check"/></svg></div>
+              <div class="tlc"><div class="tlph">Phase 2</div><div class="tlnm">Diagnostic Tests</div><div class="tldt">28 Apr 2026</div><div class="tldsc">Full blood panel, lipid profile, ECG and echocardiogram performed at Heart & Vascular Centre.</div><span class="tltag done">Completed</span></div>
+            </div>
+            <div class="tlit">
+              <div class="tldw done"><svg width="14" height="14" style="color:#fff"><use href="#ic-check"/></svg></div>
+              <div class="tlc"><div class="tlph">Phase 3</div><div class="tlnm">Treatment Plan Initiation</div><div class="tldt">10 May 2026</div><div class="tldsc">Medication regimen started: Metformin, Lisinopril, Atorvastatin, Aspirin. Lifestyle modifications discussed.</div><span class="tltag done">Completed</span></div>
+            </div>
+            <div class="tlit">
+              <div class="tldw act"><svg width="14" height="14" style="color:var(--teal)"><use href="#ic-pulse"/></svg></div>
+              <div class="tlc"><div class="tlph">Phase 4 — Current</div><div class="tlnm">Mid-treatment Review</div><div class="tldt">28 Jun 2026</div><div class="tldsc">Upcoming cardiology follow-up to assess treatment response, review blood work results, and adjust medications if needed.</div><span class="tltag act">In Progress</span></div>
+            </div>
+            <div class="tlit">
+              <div class="tldw"><svg width="14" height="14" style="color:var(--border)"><use href="#ic-clock"/></svg></div>
+              <div class="tlc"><div class="tlph">Phase 5</div><div class="tlnm">Medication Adjustment</div><div class="tldt">15 Jul 2026</div><div class="tldsc">Review effectiveness of current medications. Dosage adjustments based on mid-treatment lab results.</div><span class="tltag up">Upcoming</span></div>
+            </div>
+            <div class="tlit">
+              <div class="tldw"><svg width="14" height="14" style="color:var(--border)"><use href="#ic-star"/></svg></div>
+              <div class="tlc"><div class="tlph">Phase 6</div><div class="tlnm">Final Assessment</div><div class="tldt">30 Aug 2026</div><div class="tldsc">Comprehensive final review including full diagnostic panel, outcome assessment and long-term management plan.</div><span class="tltag up">Upcoming</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card"><div class="ch"><span class="ct">Quick Stats</span></div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg);border-radius:var(--rsm)"><span class="f12 tlt">Phases completed</span><strong class="di tl">3 / 6</strong></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg);border-radius:var(--rsm)"><span class="f12 tlt">Days on treatment</span><strong class="di" style="color:var(--text)">47</strong></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg);border-radius:var(--rsm)"><span class="f12 tlt">Next milestone</span><strong class="di am">28 Jun</strong></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg);border-radius:var(--rsm)"><span class="f12 tlt">Est. completion</span><strong class="di mn">Aug 2026</strong></div>
+            </div>
+          </div>
+          <div class="card"><div class="ch"><span class="ct">Care Team</span></div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--mint));display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:12px;flex-shrink:0">SC</div>
+                <div><div class="f13 fw6">Dr. Sarah Chen</div><div class="f11 tlt">Lead Cardiologist</div></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6366F1,#8B5CF6);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:12px;flex-shrink:0">MT</div>
+                <div><div class="f13 fw6">Dr. Michael Torres</div><div class="f11 tlt">Lab Medicine</div></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--amber),#F59E0B);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:12px;flex-shrink:0">PS</div>
+                <div><div class="f13 fw6">Dr. Priya Sharma</div><div class="f11 tlt">General Practice</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PANEL: MEDICATION REMINDERS
+  ══════════════════════════════ -->
+  <div id="panel-medications" class="panel">
+    <div class="tb">
+      <div class="tb-t"><div class="tb-title">Medication Reminders</div><div class="tb-sub">Today's schedule — Friday, 26 June 2026</div></div>
+      <div class="tb-r"><button class="btn btn-p btn-sm"><svg width="14" height="14"><use href="#ic-plus"/></svg>Add Medication</button><div class="tbav">AM</div></div>
+    </div>
+    <div class="cs">
+      <div class="medhc a1">
+        <div class="mhcl"><div class="mhdt">Today, 26 June 2026</div><div class="mhtt">Daily Medication Schedule</div></div>
+        <div class="mhcr">
+          <div class="mhst"><div class="mhsv" style="color:var(--mint)">2</div><div class="mhsl">Taken</div></div>
+          <div class="mhst"><div class="mhsv" style="color:var(--amber)">2</div><div class="mhsl">Remaining</div></div>
+          <div class="mhst"><div class="mhsv">4</div><div class="mhsl">Total Today</div></div>
+        </div>
+      </div>
+      <div class="a2">
+        <div class="mtg">
+          <div class="mtgl"><svg width="14" height="14"><use href="#ic-clock"/></svg>Morning (08:00)</div>
+          <div class="mfull">
+            <div class="mfic" style="background:rgba(0,198,215,.09)"><svg width="18" height="18" style="color:var(--teal)"><use href="#ic-pill"/></svg></div>
+            <div style="flex:1"><div class="mfnm">Metformin 500mg</div><div class="mfds">1 tablet with breakfast · Controls blood sugar</div></div>
+            <div class="mftm">08:00</div>
+            <div class="mfck done" onclick="toggleChk(this)"><svg width="12" height="12"><use href="#ic-check"/></svg></div>
+          </div>
+          <div class="mfull">
+            <div class="mfic" style="background:rgba(255,183,3,.09)"><svg width="18" height="18" style="color:var(--amber)"><use href="#ic-pill"/></svg></div>
+            <div style="flex:1"><div class="mfnm">Aspirin 81mg</div><div class="mfds">1 tablet with water · Blood thinner</div></div>
+            <div class="mftm">08:00</div>
+            <div class="mfck done" onclick="toggleChk(this)"><svg width="12" height="12"><use href="#ic-check"/></svg></div>
+          </div>
+        </div>
+        <div class="mtg">
+          <div class="mtgl"><svg width="14" height="14"><use href="#ic-clock"/></svg>Evening (20:00)</div>
+          <div class="mfull">
+            <div class="mfic" style="background:rgba(6,214,160,.09)"><svg width="18" height="18" style="color:var(--mint)"><use href="#ic-pill"/></svg></div>
+            <div style="flex:1"><div class="mfnm">Lisinopril 10mg</div><div class="mfds">1 tablet with dinner · Blood pressure control</div></div>
+            <div class="mftm">20:00</div>
+            <div class="mfck" onclick="toggleChk(this)"><svg width="12" height="12"><use href="#ic-check"/></svg></div>
+          </div>
+          <div class="mfull">
+            <div class="mfic" style="background:rgba(139,92,246,.09)"><svg width="18" height="18" style="color:#8B5CF6"><use href="#ic-pill"/></svg></div>
+            <div style="flex:1"><div class="mfnm">Atorvastatin 20mg</div><div class="mfds">1 tablet at bedtime · Cholesterol management</div></div>
+            <div class="mftm">22:00</div>
+            <div class="mfck" onclick="toggleChk(this)"><svg width="12" height="12"><use href="#ic-check"/></svg></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><span class="ct">Weekly Adherence</span><span class="ca">View History →</span></div>
+          <div style="display:flex;gap:8px;align-items:flex-end">
+            <div style="display:flex;gap:5px;flex:1;align-items:flex-end">
+              <div style="text-align:center;flex:1"><div style="background:var(--mint);border-radius:4px 4px 0 0;height:52px;opacity:.8"></div><div class="f11 tlt mt4">Mo</div></div>
+              <div style="text-align:center;flex:1"><div style="background:var(--mint);border-radius:4px 4px 0 0;height:48px;opacity:.8"></div><div class="f11 tlt mt4">Tu</div></div>
+              <div style="text-align:center;flex:1"><div style="background:var(--mint);border-radius:4px 4px 0 0;height:56px;opacity:.8"></div><div class="f11 tlt mt4">We</div></div>
+              <div style="text-align:center;flex:1"><div style="background:var(--mint);border-radius:4px 4px 0 0;height:44px;opacity:.8"></div><div class="f11 tlt mt4">Th</div></div>
+              <div style="text-align:center;flex:1"><div style="background:var(--teal);border-radius:4px 4px 0 0;height:38px"></div><div class="f11 tl fw6 mt4">Fr</div></div>
+              <div style="text-align:center;flex:1"><div style="background:var(--border);border-radius:4px 4px 0 0;height:56px"></div><div class="f11 tlt mt4">Sa</div></div>
+              <div style="text-align:center;flex:1"><div style="background:var(--border);border-radius:4px 4px 0 0;height:56px"></div><div class="f11 tlt mt4">Su</div></div>
+            </div>
+            <div style="text-align:right"><div class="di fw8 f14 mn">94%</div><div class="f11 tlt">This week</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PANEL: REPORTS
+  ══════════════════════════════ -->
+  <div id="panel-reports" class="panel">
+    <div class="tb">
+      <div class="tb-t"><div class="tb-title">Reports</div><div class="tb-sub">Your medical reports and test results</div></div>
+      <div class="tb-r"><div class="sbox"><svg width="13" height="13" style="color:var(--text-lt);flex-shrink:0"><use href="#ic-search"/></svg><input type="text" placeholder="Search reports..."></div><div class="tbav">AM</div></div>
+    </div>
+    <div class="cs">
+      <div class="a1">
+        <div class="repfil mb16">
+          <div class="repfb active">All Reports</div>
+          <div class="repfb">Lab Results</div>
+          <div class="repfb">Imaging</div>
+          <div class="repfb">Consultations</div>
+        </div>
+        <div class="rfit">
+          <div class="rfic lab"><svg width="20" height="20" style="color:var(--teal)"><use href="#ic-file"/></svg></div>
+          <div style="flex:1">
+            <div class="rfnm">Blood Panel Report — June 2026</div>
+            <div class="rfmeta"><span class="rfdt">26 Jun 2026</span><span class="rftb lab">Lab Results</span><span class="rfdt">· 2.4 MB</span></div>
+          </div>
+          <div class="rfact"><button class="rfbtn">View</button><button class="rfbtn pri"><svg width="12" height="12"><use href="#ic-dl"/></svg>Download</button></div>
+        </div>
+        <div class="rfit">
+          <div class="rfic img"><svg width="20" height="20" style="color:#8B5CF6"><use href="#ic-mic"/></svg></div>
+          <div style="flex:1">
+            <div class="rfnm">Echocardiogram Report — June 2026</div>
+            <div class="rfmeta"><span class="rfdt">15 Jun 2026</span><span class="rftb img">Imaging</span><span class="rfdt">· 8.7 MB</span></div>
+          </div>
+          <div class="rfact"><button class="rfbtn">View</button><button class="rfbtn pri"><svg width="12" height="12"><use href="#ic-dl"/></svg>Download</button></div>
+        </div>
+        <div class="rfit">
+          <div class="rfic con"><svg width="20" height="20" style="color:var(--mint)"><use href="#ic-file"/></svg></div>
+          <div style="flex:1">
+            <div class="rfnm">Consultation Notes — Dr. Sarah Chen</div>
+            <div class="rfmeta"><span class="rfdt">2 Jun 2026</span><span class="rftb con">Consultation</span><span class="rfdt">· 0.8 MB</span></div>
+          </div>
+          <div class="rfact"><button class="rfbtn">View</button><button class="rfbtn pri"><svg width="12" height="12"><use href="#ic-dl"/></svg>Download</button></div>
+        </div>
+        <div class="rfit">
+          <div class="rfic lab"><svg width="20" height="20" style="color:var(--teal)"><use href="#ic-file"/></svg></div>
+          <div style="flex:1">
+            <div class="rfnm">Lipid Profile Test — May 2026</div>
+            <div class="rfmeta"><span class="rfdt">28 May 2026</span><span class="rftb lab">Lab Results</span><span class="rfdt">· 1.1 MB</span></div>
+          </div>
+          <div class="rfact"><button class="rfbtn">View</button><button class="rfbtn pri"><svg width="12" height="12"><use href="#ic-dl"/></svg>Download</button></div>
+        </div>
+        <div class="rfit">
+          <div class="rfic img"><svg width="20" height="20" style="color:#8B5CF6"><use href="#ic-mic"/></svg></div>
+          <div style="flex:1">
+            <div class="rfnm">ECG Recording — May 2026</div>
+            <div class="rfmeta"><span class="rfdt">14 May 2026</span><span class="rftb img">Imaging</span><span class="rfdt">· 3.2 MB</span></div>
+          </div>
+          <div class="rfact"><button class="rfbtn">View</button><button class="rfbtn pri"><svg width="12" height="12"><use href="#ic-dl"/></svg>Download</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PANEL: UPLOAD DOCUMENTS
+  ══════════════════════════════ -->
+  <div id="panel-upload" class="panel">
+    <div class="tb">
+      <div class="tb-t"><div class="tb-title">Upload Documents</div><div class="tb-sub">Share files securely with your care team</div></div>
+      <div class="tb-r"><div class="tbav">AM</div></div>
+    </div>
+    <div class="cs">
+      <div class="cg a1" style="grid-template-columns:1fr 300px">
+        <div>
+          <div class="upzone mb16" onclick="alert('File browser would open here')">
+            <div class="upic"><svg width="28" height="28" style="color:var(--teal)"><use href="#ic-upload"/></svg></div>
+            <div class="uptt">Drop files here to upload</div>
+            <div class="upst">or click to browse your device</div>
+            <div class="upfmt"><span class="upf">PDF</span><span class="upf">JPG / PNG</span><span class="upf">DICOM</span><span class="upf">DOC / DOCX</span><span class="upf">Max 50 MB</span></div>
+          </div>
+          <div class="card"><div class="ch"><span class="ct">Recently Uploaded</span></div>
+            <div class="upit">
+              <div class="uiic" style="background:rgba(239,71,111,.09)"><svg width="16" height="16" style="color:var(--coral)"><use href="#ic-pdf"/></svg></div>
+              <div style="flex:1"><div class="uinm">Prescription_June2026.pdf</div><div class="uimt">2.1 MB · 23 Jun 2026</div></div>
+              <span class="uist">Uploaded</span>
+            </div>
+            <div class="upit">
+              <div class="uiic" style="background:rgba(0,198,215,.09)"><svg width="16" height="16" style="color:var(--teal)"><use href="#ic-file"/></svg></div>
+              <div style="flex:1"><div class="uinm">BloodTest_Results_May.jpg</div><div class="uimt">1.4 MB · 29 May 2026</div></div>
+              <span class="uist">Uploaded</span>
+            </div>
+            <div class="upit">
+              <div class="uiic" style="background:rgba(255,183,3,.09)"><svg width="16" height="16" style="color:var(--amber)"><use href="#ic-file"/></svg></div>
+              <div style="flex:1"><div class="uinm">Insurance_Card_2026.pdf</div><div class="uimt">0.8 MB · 15 May 2026</div></div>
+              <span class="uist">Uploaded</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card"><div class="ch"><span class="ct">Upload Guidelines</span></div>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:var(--text-mid);line-height:1.5">
+              <div style="display:flex;gap:8px"><span style="color:var(--teal);margin-top:1px">✓</span>Medical records, lab results, prescriptions</div>
+              <div style="display:flex;gap:8px"><span style="color:var(--teal);margin-top:1px">✓</span>Referral letters and consultation notes</div>
+              <div style="display:flex;gap:8px"><span style="color:var(--teal);margin-top:1px">✓</span>Insurance cards and identification</div>
+              <div style="display:flex;gap:8px"><span style="color:var(--amber);margin-top:1px">!</span>Max file size: 50 MB per file</div>
+              <div style="display:flex;gap:8px"><span style="color:var(--amber);margin-top:1px">!</span>All uploads are end-to-end encrypted</div>
+            </div>
+          </div>
+          <div class="card"><div class="ch"><span class="ct">Storage Used</span></div>
+            <div style="text-align:center;padding:10px 0">
+              <div class="di fw8" style="font-size:32px;color:var(--text)">4.3<span style="font-size:16px;font-weight:400;color:var(--text-lt)"> MB</span></div>
+              <div class="f12 tlt mt4">of 500 MB used</div>
+              <div class="pbar mt8"><div class="pbf" style="width:0" data-w="1"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PANEL: NOTIFICATIONS
+  ══════════════════════════════ -->
+  <div id="panel-notifications" class="panel">
+    <div class="tb">
+      <div class="tb-t"><div class="tb-title">Notifications</div><div class="tb-sub">4 unread notifications</div></div>
+      <div class="tb-r"><button class="btn btn-ghost btn-sm">Mark all read</button><div class="tbav">AM</div></div>
+    </div>
+    <div class="cs">
+      <div class="a1">
+        <div class="notfil mb16">
+          <div class="notfb active">All</div>
+          <div class="notfb">Appointments</div>
+          <div class="notfb">Medications</div>
+          <div class="notfb">Reports</div>
+        </div>
+        <div class="noit unread appt">
+          <div class="noiic appt"><svg width="18" height="18" style="color:var(--teal)"><use href="#ic-cal"/></svg></div>
+          <div style="flex:1">
+            <div class="noitt">Appointment Confirmed</div>
+            <div class="noitb">Your appointment with Dr. Sarah Chen has been confirmed for Sunday, 28 June 2026 at 10:30 AM.</div>
+            <div class="noits">2 hours ago</div>
+          </div>
+          <div class="udot"></div>
+        </div>
+        <div class="noit unread med">
+          <div class="noiic med"><svg width="18" height="18" style="color:var(--amber)"><use href="#ic-pill"/></svg></div>
+          <div style="flex:1">
+            <div class="noitt">Evening Medications Due</div>
+            <div class="noitb">Time to take your evening medications: Lisinopril 10mg and Atorvastatin 20mg.</div>
+            <div class="noits">5 hours ago</div>
+          </div>
+          <div class="udot" style="background:var(--amber)"></div>
+        </div>
+        <div class="noit unread rep">
+          <div class="noiic rep"><svg width="18" height="18" style="color:var(--mint)"><use href="#ic-file"/></svg></div>
+          <div style="flex:1">
+            <div class="noitt">New Report Available</div>
+            <div class="noitb">Your Blood Panel Report from 26 June 2026 is now available for review.</div>
+            <div class="noits">Today · 09:14 AM</div>
+          </div>
+          <div class="udot" style="background:var(--mint)"></div>
+        </div>
+        <div class="noit unread alert">
+          <div class="noiic alert"><svg width="18" height="18" style="color:var(--coral)"><use href="#ic-bell"/></svg></div>
+          <div style="flex:1">
+            <div class="noitt">Pre-appointment Reminder</div>
+            <div class="noitb">Don't forget: You need to fast for 6 hours before your cardiology appointment tomorrow.</div>
+            <div class="noits">Yesterday · 20:00</div>
+          </div>
+          <div class="udot" style="background:var(--coral)"></div>
+        </div>
+        <div class="noit">
+          <div class="noiic rep"><svg width="18" height="18" style="color:var(--mint)"><use href="#ic-file"/></svg></div>
+          <div style="flex:1">
+            <div class="noitt">Report Reviewed</div>
+            <div class="noitb">Dr. Sarah Chen has reviewed your Echocardiogram Report and added notes to your file.</div>
+            <div class="noits">Yesterday · 14:30</div>
+          </div>
+        </div>
+        <div class="noit">
+          <div class="noiic appt"><svg width="18" height="18" style="color:var(--teal)"><use href="#ic-cal"/></svg></div>
+          <div style="flex:1">
+            <div class="noitt">Appointment Reminder</div>
+            <div class="noitb">Your next appointment is in 3 days: Cardiology Follow-up with Dr. Sarah Chen.</div>
+            <div class="noits">25 Jun 2026 · 10:00 AM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </main>
+</div><!-- .dl -->
+</div><!-- #s-dashboard -->
+
+<script>
+// ═══════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════
+function navigate(id) {
+  const cur = document.querySelector('.screen.active');
+  const nxt = document.getElementById(id);
+  if (cur && cur !== nxt) {
+    cur.classList.add('leaving');
+    setTimeout(() => cur.classList.remove('active','leaving'), 450);
+  }
+  setTimeout(() => { nxt.classList.add('active'); }, 30);
+}
+
+function loginGo() {
+  navigate('s-dashboard');
+  setTimeout(() => animateDashboard(), 500);
+}
+
+function showPanel(id, navEl) {
+  // Update sidebar active state
+  document.querySelectorAll('.ni-nav').forEach(n => n.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+  else {
+    const el = document.querySelector(`[data-panel="${id}"]`);
+    if (el) el.classList.add('active');
+  }
+  // Swap panels
+  document.querySelectorAll('.panel').forEach(p => {
+    p.classList.remove('active');
+    p.style.opacity = '0';
+    p.style.transform = 'translateX(16px)';
+    p.style.display = 'none';
+  });
+  const panel = document.getElementById(id);
+  if (panel) {
+    panel.style.display = 'flex';
+    requestAnimationFrame(() => {
+      panel.style.transition = 'opacity .35s var(--ease), transform .35s var(--ease)';
+      panel.style.opacity = '1';
+      panel.style.transform = 'translateX(0)';
+      panel.classList.add('active');
+    });
+    // Animate progress bars in this panel
+    setTimeout(() => animateProgressBars(panel), 100);
+  }
+}
+
+// Tab switching for appointments
+function switchTab(el, tabId) {
+  document.querySelectorAll('.tabrow .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['tab-upcoming','tab-past','tab-rescheduled'].forEach(id => {
+    const t = document.getElementById(id);
+    if (t) t.style.display = (id === tabId) ? 'block' : 'none';
+  });
+}
+
+// ═══════════════════════════════════
+// ECG ANIMATION
+// ═══════════════════════════════════
+window.addEventListener('load', () => {
+  const paths = document.querySelectorAll('.ecg-path, .ecg-glow');
+  paths.forEach(path => {
+    try {
+      const len = path.getTotalLength();
+      path.style.strokeDasharray = len + 'px';
+      path.style.strokeDashoffset = len + 'px';
+      path.style.transition = 'stroke-dashoffset 2.8s cubic-bezier(0.4,0,0.2,1)';
+    } catch(e) {}
+  });
+  setTimeout(() => {
+    paths.forEach(path => { path.style.strokeDashoffset = '0px'; });
+    // Loop after initial draw
+    setTimeout(() => {
+      paths.forEach(path => {
+        path.style.transition = '';
+        path.style.animation = 'ecgLoop 4s ease-in-out 0.5s infinite';
+      });
+    }, 3000);
+  }, 600);
+});
+
+// Add CSS for ECG loop
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes ecgLoop {
+    0%, 100% { opacity: .45; }
+    50% { opacity: .7; }
+  }
+  .ecg-glow { animation: none !important; opacity: .12; }
+`;
+document.head.appendChild(style);
+
+// ═══════════════════════════════════
+// PROGRESS BARS
+// ═══════════════════════════════════
+function animateProgressBars(container) {
+  const bars = (container || document).querySelectorAll('.pbf[data-w], .tlpbf[data-w]');
+  bars.forEach(bar => {
+    const w = bar.dataset.w || 65;
+    bar.style.width = '0';
+    setTimeout(() => { bar.style.width = w + '%'; }, 100);
+  });
+  // Also animate static bars that don't have data-w
+  const staticBars = (container || document).querySelectorAll('.pbf:not([data-w])');
+  staticBars.forEach(bar => {
+    const cur = bar.style.width;
+    bar.style.width = '0';
+    setTimeout(() => { bar.style.width = cur || '100%'; }, 100);
+  });
+}
+
+function animateDashboard() {
+  animateProgressBars();
+  // Animate treatment timeline progress
+  const tlbf = document.querySelector('.tlpbf');
+  if (tlbf) { tlbf.style.width = '0'; setTimeout(() => { tlbf.style.width = '65%'; }, 200); }
+}
+
+// ═══════════════════════════════════
+// MED CHECK TOGGLE
+// ═══════════════════════════════════
+function toggleChk(el) {
+  el.classList.toggle('done');
+}
+
+// ═══════════════════════════════════
+// PASSWORD TOGGLE
+// ═══════════════════════════════════
+function togglePwd() {
+  const inp = document.getElementById('pwd');
+  const ic = document.getElementById('eyeic');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    ic.innerHTML = '<path d="M1 9S4 4 9 4s8 5 8 5-3 5-8 5-8-5-8-5z" stroke="currentColor" stroke-width="1.5" fill="none"/><line x1="3" y1="3" x2="15" y2="15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>';
+  } else {
+    inp.type = 'password';
+    ic.innerHTML = '<use href="#ic-eye"/>';
+  }
+}
+
+// ═══════════════════════════════════
+// INIT
+// ═══════════════════════════════════
+// Set initial panel display
+document.querySelectorAll('.panel').forEach((p, i) => {
+  if (!p.classList.contains('active')) {
+    p.style.display = 'none';
+  }
+});
+
+// Animate initial dashboard if landed there
+setTimeout(() => {
+  const overview = document.getElementById('panel-overview');
+  if (overview && overview.classList.contains('active')) {
+    animateProgressBars(overview);
+  }
+}, 300);
+
+// Report filter buttons
+document.querySelectorAll('.repfb').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.repfb').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+// Notif filter buttons
+document.querySelectorAll('.notfb').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.notfb').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
